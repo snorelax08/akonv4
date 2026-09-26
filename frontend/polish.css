@@ -1,0 +1,114 @@
+/* Akon polish layer — purely additive. Loaded after style.css.
+   Nothing here changes what the app does; delete this file (and polish.js)
+   and the app still works exactly as before. */
+
+:root {
+  --bg: #0d100e;
+  --surface: #161a17;
+  --line: #242a25;
+  --text: #f1f4f1;
+  --muted: #8d978f;
+  --green: #1db954;
+  --amber: #ffc857;
+  --danger: #ff6b6b;
+  --art: min(72vw, 264px);
+}
+
+body { background: var(--bg); color: var(--text); padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+.status-card { background: var(--surface); border: 1px solid var(--line); transition: border-color .25s ease, box-shadow .25s ease; }
+.row { border-bottom-color: var(--line); }
+.subtitle, .label { color: var(--muted); }
+
+/* `.hidden` must always win: new display rules below (.btn, .skeleton, .art img)
+   would otherwise out-specify style.css's `.hidden` and un-hide things the JS hid. */
+.hidden { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+/* ---- Icons (CSS masks: survive textContent changes, text labels stay) ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .55em; }
+.btn::before {
+  content: ""; width: 1.1em; height: 1.1em; flex: none; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
+}
+#loginBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+#micBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v5'/%3E%3C/svg%3E"); }
+body.is-listening #micBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E"); }
+#debugToggle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2l1.9 1.9M16 2l-1.9 1.9M9 7h6a3 3 0 0 1 3 3v3a6 6 0 0 1-12 0v-3a3 3 0 0 1 3-3zM12 20v-9M6 13H2M22 13h-4'/%3E%3C/svg%3E"); }
+#debugToggle::before { width: 1em; height: 1em; }
+
+/* ---- Album art stage ---- */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px; }
+.art {
+  position: relative; width: var(--art); height: var(--art); border-radius: 18px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line);
+  transition: box-shadow .4s ease, transform .4s ease;
+}
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art-ph {
+  position: absolute; inset: 0; margin: auto; width: 34%; height: 34%; background: var(--line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.art:has(img:not(.hidden)) .art-ph { display: none; }
+body.is-playing .art { box-shadow: 0 10px 40px -12px rgba(29, 185, 84, .55); }
+
+/* Searching skeleton (shimmer + requested name) */
+.skeleton { position: absolute; inset: 0; background: var(--surface); display: flex; align-items: flex-end; }
+.skeleton .shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .07) 50%, transparent 80%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.skeleton p { position: relative; margin: 0; padding: 12px 14px; width: 100%; font-size: .85rem; color: var(--muted); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Equalizer bars: animate only while playing */
+.eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; opacity: .35; transition: opacity .25s ease; }
+.eq i { width: 4px; height: 30%; background: var(--green); border-radius: 2px; transform-origin: bottom; }
+body.is-playing .eq { opacity: 1; }
+body.is-playing .eq i { animation: eq 1s ease-in-out infinite; }
+body.is-playing .eq i:nth-child(2) { animation-delay: -.3s; animation-duration: .8s; }
+body.is-playing .eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.2s; }
+body.is-playing .eq i:nth-child(4) { animation-delay: -.15s; animation-duration: .9s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+/* ---- Distinct states: idle / listening / playing ---- */
+body.is-listening .status-card { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29, 185, 84, .15); }
+body.is-listening #micBtn { animation: pulse 1.8s ease-out infinite; }   /* CSS-only pulse: no mic/audio access */
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(29, 185, 84, .55); } 100% { box-shadow: 0 0 0 16px rgba(29, 185, 84, 0); } }
+#micBtn.flash { animation: flash .6s ease-out 1; }                        /* wake-word flash */
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(255, 200, 87, .9); background: var(--amber); color: #111; } 100% { box-shadow: 0 0 0 22px rgba(255, 200, 87, 0); } }
+
+/* ---- Command history + low-confidence hint ---- */
+.history { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.history:empty { display: none; }
+.history li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: .75rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history li:first-child { color: var(--text); border-color: #34403a; }
+.match-hint { margin: 12px 0 0; font-size: .82rem; color: var(--amber); line-height: 1.4; }
+
+/* ---- Toasts ---- */
+.toasts { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 50; }
+.toast { background: #202622; color: var(--text); border: 1px solid #34403a; border-left: 3px solid var(--green); border-radius: 10px; padding: 10px 14px; font-size: .85rem; max-width: min(92vw, 380px); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); animation: toast-in .22s ease-out; }
+.toast.error { border-left-color: var(--danger); }
+.toast.warn { border-left-color: var(--amber); }
+.toast.out { opacity: 0; transform: translateY(6px); transition: opacity .22s ease, transform .22s ease; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---- State swap: logged-out -> app (animates when `hidden` is removed; JS untouched) ---- */
+#app:not(.hidden) { animation: app-in .35s ease-out; }
+@keyframes app-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---- Mobile-first: bigger tap targets, comfortable spacing ---- */
+@media (max-width: 520px) {
+  body { align-items: flex-start; }
+  .btn { min-height: 48px; }
+  #loginBtn, #micBtn { width: 100%; font-size: 1.05rem; }
+  .btn.secondary { min-height: 44px; padding: 10px 18px; }
+  .row { padding: 11px 0; }
+  .status-card { padding: 12px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

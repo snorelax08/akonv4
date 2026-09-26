@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akon — Voice Music Assistant</title>
+  <meta name="theme-color" content="#0d100e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="polish.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🎙️ Akon</h1>
+    <p class="subtitle">Voice-controlled music assistant, powered by Spotify Web Playback SDK</p>
+
+    <button id="loginBtn" class="btn">Connect Spotify</button>
+
+    <div id="app" class="hidden">
+      <div class="stage" id="stage">
+        <div class="art" id="artBox">
+          <img id="artImg" class="hidden" alt="Album art" />
+          <div class="art-ph" id="artPh" aria-hidden="true"></div>
+          <div class="skeleton hidden" id="skeleton" aria-hidden="true">
+            <div class="shimmer"></div>
+            <p id="skeletonText"></p>
+          </div>
+        </div>
+        <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="status-card" aria-live="polite">
+        <div class="row">
+          <span class="label">Status</span>
+          <span id="listeningStatus" class="value">Idle</span>
+        </div>
+        <div class="row">
+          <span class="label">Last command</span>
+          <span id="lastCommand" class="value">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Now playing</span>
+          <span id="nowPlaying" class="value">Nothing</span>
+        </div>
+        <div class="row">
+          <span class="label">Playback</span>
+          <span id="playbackStatus" class="value">Paused</span>
+        </div>
+      </div>
+
+      <button id="micBtn" class="btn primary">Start Listening</button>
+
+      <p id="matchHint" class="match-hint hidden"></p>
+      <ul id="history" class="history" aria-label="Recent commands"></ul>
+
+      <p class="hint">
+        Try saying: <em>"Akon play Believer"</em>, <em>"Akon pause"</em>, <em>"Akon next"</em>,
+        <em>"Akon volume up"</em>, <em>"Akon kesariya bajao"</em>, <em>"Akon option two"</em>
+      </p>
+
+      <button id="debugToggle" class="btn secondary">Show Debug Info</button>
+      <pre id="debugLog" class="debug-panel hidden"></pre>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-hidden="true"></div>
+
+  <!-- Spotify Web Playback SDK -->
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+
+  <!-- App modules -->
+  <script src="/shared/intent.js"></script>
+  <script src="spotify.js"></script>
+  <script src="voice.js"></script>
+  <script src="app.js"></script>
+  <script src="polish.js"></script>
+</body>
+</html>
